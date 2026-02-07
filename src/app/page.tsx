@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 
 function Candle({ delay }: { delay: number }) {
   return (
@@ -24,45 +24,61 @@ function Sparkle({ style }: { style: React.CSSProperties }) {
   );
 }
 
-function ConfettiPiece({ index }: { index: number }) {
-  const colors = ["#f43f5e", "#8b5cf6", "#06b6d4", "#f59e0b", "#10b981", "#ec4899", "#6366f1"];
-  const color = colors[index % colors.length];
-  const left = Math.random() * 100;
-  const duration = 2 + Math.random() * 3;
-  const delay = Math.random() * 2;
-  const size = 6 + Math.random() * 8;
+const CONFETTI_COLORS = ["#f43f5e", "#8b5cf6", "#06b6d4", "#f59e0b", "#10b981", "#ec4899", "#6366f1"];
 
+function ConfettiPiece({ left, duration, delay, size, color }: {
+  left: number;
+  duration: number;
+  delay: number;
+  size: number;
+  color: string;
+}) {
   return (
     <div
       className="fixed animate-confetti pointer-events-none"
       style={{
         left: `${left}%`,
-        top: 0,
+        top: -20,
         width: size,
         height: size * 0.6,
         backgroundColor: color,
         borderRadius: 2,
         animationDuration: `${duration}s`,
         animationDelay: `${delay}s`,
+        animationIterationCount: "infinite",
       }}
     />
   );
 }
 
+function seededRandom(seed: number) {
+  const x = Math.sin(seed) * 10000;
+  return x - Math.floor(x);
+}
+
 export default function BirthdayCake() {
-  const [showConfetti, setShowConfetti] = useState(false);
+  const [mounted, setMounted] = useState(false);
   const [candlesLit, setCandlesLit] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowConfetti(true), 500);
-    return () => clearTimeout(timer);
+    setMounted(true);
+  }, []);
+
+  const confettiPieces = useMemo(() => {
+    return Array.from({ length: 60 }).map((_, i) => ({
+      left: seededRandom(i * 1) * 100,
+      duration: 3 + seededRandom(i * 2) * 4,
+      delay: seededRandom(i * 3) * 5,
+      size: 6 + seededRandom(i * 4) * 8,
+      color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    }));
   }, []);
 
   return (
     <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-4">
-      {showConfetti &&
-        Array.from({ length: 50 }).map((_, i) => (
-          <ConfettiPiece key={i} index={i} />
+      {mounted &&
+        confettiPieces.map((piece, i) => (
+          <ConfettiPiece key={i} {...piece} />
         ))}
 
       <Sparkle style={{ top: "10%", left: "15%", animationDelay: "0s", fontSize: 20 }} />
