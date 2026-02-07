@@ -1,65 +1,155 @@
-import Image from "next/image";
+"use client";
 
-export default function Home() {
+import { useEffect, useState } from "react";
+
+function Candle({ delay }: { delay: number }) {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex min-h-screen w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex flex-col items-center" style={{ animationDelay: `${delay}s` }}>
+      <div className="animate-glow">
+        <div
+          className="animate-flicker w-3 h-5 rounded-full bg-gradient-to-t from-orange-500 via-yellow-400 to-yellow-200"
+          style={{ animationDelay: `${delay * 0.1}s` }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+      </div>
+      <div className="w-1.5 h-8 bg-gradient-to-b from-pink-300 to-pink-500 rounded-b-sm" />
+    </div>
+  );
+}
+
+function Sparkle({ style }: { style: React.CSSProperties }) {
+  return (
+    <div className="absolute animate-sparkle text-yellow-300" style={style}>
+      ✦
+    </div>
+  );
+}
+
+function ConfettiPiece({ index }: { index: number }) {
+  const colors = ["#f43f5e", "#8b5cf6", "#06b6d4", "#f59e0b", "#10b981", "#ec4899", "#6366f1"];
+  const color = colors[index % colors.length];
+  const left = Math.random() * 100;
+  const duration = 2 + Math.random() * 3;
+  const delay = Math.random() * 2;
+  const size = 6 + Math.random() * 8;
+
+  return (
+    <div
+      className="fixed animate-confetti pointer-events-none"
+      style={{
+        left: `${left}%`,
+        top: 0,
+        width: size,
+        height: size * 0.6,
+        backgroundColor: color,
+        borderRadius: 2,
+        animationDuration: `${duration}s`,
+        animationDelay: `${delay}s`,
+      }}
+    />
+  );
+}
+
+export default function BirthdayCake() {
+  const [showConfetti, setShowConfetti] = useState(false);
+  const [candlesLit, setCandlesLit] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setShowConfetti(true), 500);
+    return () => clearTimeout(timer);
+  }, []);
+
+  return (
+    <div className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden px-4">
+      {showConfetti &&
+        Array.from({ length: 50 }).map((_, i) => (
+          <ConfettiPiece key={i} index={i} />
+        ))}
+
+      <Sparkle style={{ top: "10%", left: "15%", animationDelay: "0s", fontSize: 20 }} />
+      <Sparkle style={{ top: "20%", right: "10%", animationDelay: "0.5s", fontSize: 16 }} />
+      <Sparkle style={{ top: "60%", left: "8%", animationDelay: "1s", fontSize: 24 }} />
+      <Sparkle style={{ top: "30%", right: "20%", animationDelay: "1.5s", fontSize: 14 }} />
+      <Sparkle style={{ bottom: "20%", left: "20%", animationDelay: "0.8s", fontSize: 18 }} />
+      <Sparkle style={{ bottom: "30%", right: "15%", animationDelay: "1.2s", fontSize: 22 }} />
+
+      <div className="animate-slide-up" style={{ animationDelay: "0.2s", opacity: 0 }}>
+        <p className="text-lg md:text-xl text-purple-300/80 tracking-[0.3em] uppercase font-mono mb-2 text-center">
+          February 8, 2026
+        </p>
+      </div>
+
+      <div className="animate-slide-up" style={{ animationDelay: "0.4s", opacity: 0 }}>
+        <h1 className="text-4xl md:text-6xl lg:text-7xl font-bold text-center mb-2 bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+          Happy Birthday
+        </h1>
+      </div>
+
+      <div className="animate-slide-up" style={{ animationDelay: "0.6s", opacity: 0 }}>
+        <h2 className="text-5xl md:text-7xl lg:text-8xl font-black text-center mb-12 bg-gradient-to-r from-yellow-300 via-orange-400 to-pink-500 bg-clip-text text-transparent drop-shadow-lg">
+          Javier Hernandez
+        </h2>
+      </div>
+
+      <div
+        className="animate-slide-up animate-float"
+        style={{ animationDelay: "0.8s", opacity: 0 }}
+        onClick={() => setCandlesLit(!candlesLit)}
+      >
+        <div className="relative cursor-pointer select-none">
+          {candlesLit && (
+            <div className="flex justify-center gap-5 mb-1 px-4">
+              {Array.from({ length: 5 }).map((_, i) => (
+                <Candle key={i} delay={i * 0.15} />
+              ))}
+            </div>
+          )}
+
+          <div className="relative">
+            <div className="w-64 md:w-80 h-12 bg-gradient-to-b from-pink-300 to-pink-500 rounded-t-2xl border-t-4 border-pink-200 shadow-lg shadow-pink-500/20" />
+
+            <div className="w-64 md:w-80 h-6 bg-gradient-to-b from-white/90 to-white/60 flex items-center justify-center">
+              <div className="flex gap-2">
+                {Array.from({ length: 8 }).map((_, i) => (
+                  <div
+                    key={i}
+                    className="w-2 h-2 rounded-full animate-pulse-soft"
+                    style={{
+                      backgroundColor: i % 2 === 0 ? "#f43f5e" : "#8b5cf6",
+                      animationDelay: `${i * 0.2}s`,
+                    }}
+                  />
+                ))}
+              </div>
+            </div>
+
+            <div className="w-64 md:w-80 h-14 bg-gradient-to-b from-purple-400 to-purple-600 shadow-lg shadow-purple-500/20" />
+
+            <div className="w-64 md:w-80 h-6 bg-gradient-to-b from-white/90 to-white/60 flex items-center justify-center">
+              <p className="text-xs font-mono text-purple-800 tracking-widest">
+                ✦ HBD JAVIER ✦
+              </p>
+            </div>
+
+            <div className="w-64 md:w-80 h-14 bg-gradient-to-b from-cyan-400 to-cyan-600 rounded-b-2xl shadow-lg shadow-cyan-500/20" />
+          </div>
+
+          <p className="text-center text-sm text-white/40 mt-4 font-mono">
+            {candlesLit ? "tap the cake to blow out candles" : "tap to relight"}
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+      </div>
+
+      <div className="animate-slide-up mt-12" style={{ animationDelay: "1.2s", opacity: 0 }}>
+        <p className="text-center text-lg md:text-xl text-white/60 max-w-md font-light leading-relaxed">
+          Wishing you an amazing year full of success, joy, and all the good things you deserve.
+        </p>
+      </div>
+
+      <div className="animate-slide-up mt-6" style={{ animationDelay: "1.5s", opacity: 0 }}>
+        <p className="text-center text-2xl">
+          🎂 🎉 🎁 🥳 🎈
+        </p>
+      </div>
     </div>
   );
 }
